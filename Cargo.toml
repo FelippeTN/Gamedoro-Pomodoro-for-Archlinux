@@ -2,7 +2,7 @@
 name = "gamedoro"
 version = "0.3.0"
 edition = "2021"
-description = "Pomodoro ultraleve para Waybar com as trilhas de Minecraft, The Witcher 3 e The Last of Us"
+description = "Pomodoro ultraleve para Waybar com as trilhas de Minecraft, The Witcher 3, The Last of Us e Interstellar"
 license = "MIT"
 
 [dependencies]

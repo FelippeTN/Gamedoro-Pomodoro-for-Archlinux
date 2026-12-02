@@ -22,16 +22,18 @@ pub enum Pack {
     Minecraft,
     Witcher3,
     TheLastOfUs,
+    Interstellar,
 }
 
 impl Pack {
-    pub const ALL: [Pack; 3] = [Pack::Minecraft, Pack::Witcher3, Pack::TheLastOfUs];
+    pub const ALL: [Pack; 4] = [Pack::Minecraft, Pack::Witcher3, Pack::TheLastOfUs, Pack::Interstellar];
 
     pub fn id(self) -> &'static str {
         match self {
             Pack::Minecraft => "minecraft",
             Pack::Witcher3 => "witcher3",
             Pack::TheLastOfUs => "tlou",
+            Pack::Interstellar => "interstellar",
         }
     }
 
@@ -40,6 +42,7 @@ impl Pack {
             Pack::Minecraft => "Minecraft",
             Pack::Witcher3 => "The Witcher 3",
             Pack::TheLastOfUs => "The Last of Us",
+            Pack::Interstellar => "Interstellar",
         }
     }
 
@@ -255,7 +258,8 @@ mod tests {
         for p in Pack::ALL {
             assert_eq!(Pack::from_id(p.id()), Some(p));
         }
-        assert_eq!(Pack::TheLastOfUs.next(), Pack::Minecraft);
+        assert_eq!(Pack::TheLastOfUs.next(), Pack::Interstellar);
+        assert_eq!(Pack::Interstellar.next(), Pack::Minecraft);
         assert_eq!(Pack::from_id("zelda"), None);
     }
 }

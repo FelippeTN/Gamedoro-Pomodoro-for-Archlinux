@@ -11,7 +11,7 @@ use std::{env, fs};
 pub struct ConfigFile {
     pub settings: Settings,
     /// Fonte do yt-dlp de cada pack (URL de playlist/vídeo ou `ytsearchN:busca`).
-    pub sources: [String; 3],
+    pub sources: [String; Pack::ALL.len()],
 }
 
 impl ConfigFile {
@@ -78,7 +78,7 @@ impl ConfigFile {
 pub struct FileStore {
     /// None = o arquivo existe mas não deu para ler: não salva, senão os padrões apagariam o que o usuário escreveu.
     path: Option<PathBuf>,
-    sources: [String; 3],
+    sources: [String; Pack::ALL.len()],
 }
 
 impl FileStore {

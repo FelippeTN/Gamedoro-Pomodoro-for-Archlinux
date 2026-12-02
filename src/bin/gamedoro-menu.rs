@@ -120,7 +120,7 @@ struct Menu {
     brk: W,
     pack: W,
     volume: W,
-    packs: [W; 3],
+    packs: [W; Pack::ALL.len()],
     scale: W,
     /// true enquanto o próprio menu ajusta o slider (não é o usuário arrastando).
     syncing: Cell<bool>,
