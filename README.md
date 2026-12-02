@@ -109,6 +109,14 @@ O clique direito abre o menu do Gamedoro (`gamedoro-menu`, uma janela GTK nativa
 
 Para fechar, clique em **Fechar**, aperte `Esc`, clique fora do menu ou clique de novo com o botão direito no timer. O menu só existe enquanto está aberto, então o custo dele é zero no resto do tempo.
 
+O menu usa as cores do tema GTK (a cor de destaque e branco) sobre um fundo de vidro semitransparente. Para o fundo desfocado estilo macOS, adicione esta regra no Hyprland (em `~/.config/hypr/hyprland.lua`). O desfoque é feito pelo compositor, como o da Waybar:
+
+```lua
+hl.layer_rule({ name = "gamedoro_menu_blur", match = { namespace = "^gamedoro-menu$" }, blur = true, ignore_alpha = 0.5 })
+```
+
+Com `hyprland.conf`: `layerrule = blur, gamedoro-menu` e `layerrule = ignorealpha 0.5, gamedoro-menu`.
+
 Pela CLI (dá para usar em keybinds do Hyprland):
 
 ```sh

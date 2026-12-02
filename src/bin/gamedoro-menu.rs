@@ -22,24 +22,32 @@ const OPEN_CACHE: &str = "open-cache";
 const CLOSE: &str = "close";
 const ESCAPE: c_uint = 0xff1b;
 
+// Vidro escuro estilo macOS: só a cor principal do tema (destaque) e branco. O desfoque atrás do
+// cartão é do compositor (layer rule do Hyprland no namespace "gamedoro-menu", ignore_alpha 0.5), não
+// do GTK: o fundo do cartão precisa ficar acima de 0.5 de opacidade, e a sombra abaixo.
 const CSS: &str = r#"
 #gamedoro-overlay { background: transparent; }
-#card { background: #1e1e2e; color: #cdd6f4; border: 1px solid alpha(#f38ba8, 0.35); border-radius: 12px;
-        padding: 12px 14px; margin: 10px 0 0 10px; font-family: "JetBrainsMono Nerd Font"; font-size: 10pt; }
-.title { color: #f38ba8; font-weight: bold; }
-.muted { color: alpha(#cdd6f4, 0.6); }
-.section { color: alpha(#cdd6f4, 0.55); font-size: 8pt; font-weight: bold; margin-top: 10px; }
-.value { color: #f38ba8; font-weight: bold; margin-top: 10px; }
-.error { color: #f38ba8; }
-#card button { background: transparent; background-image: none; color: #cdd6f4; border: none; box-shadow: none;
-               text-shadow: none; border-radius: 8px; padding: 3px 10px; min-height: 0; }
-#card button:hover { background: #313244; }
-#card button.active { color: #f38ba8; }
-#card separator { background: #45475a; min-height: 1px; margin: 8px 0 0 0; }
-#card scale trough { min-height: 4px; border-radius: 4px; background: alpha(#cdd6f4, 0.2); border: none; }
-#card scale highlight { background: #f38ba8; border-radius: 4px; border: none; }
-#card scale slider { min-width: 14px; min-height: 14px; margin: -6px; border-radius: 50%; background: #f38ba8;
-                     border: none; box-shadow: none; }
+#card { background: alpha(@theme_bg_color, 0.72); color: #ffffff; border: 1px solid alpha(#ffffff, 0.08);
+        border-radius: 14px; box-shadow: 0 10px 30px alpha(#000000, 0.35); padding: 14px; min-width: 250px;
+        margin: 8px 24px 24px 10px; font-family: "JetBrainsMono Nerd Font"; font-size: 10pt; }
+.title { font-weight: bold; font-size: 11pt; }
+.muted { color: alpha(#ffffff, 0.5); font-size: 9pt; }
+.section { color: alpha(#ffffff, 0.45); font-size: 8pt; font-weight: bold; letter-spacing: 1px; margin: 12px 0 4px 0; }
+.value { color: @theme_selected_bg_color; font-size: 8pt; font-weight: bold; margin: 12px 0 4px 0; }
+.error { color: @theme_selected_bg_color; }
+#card button { background: alpha(#ffffff, 0.06); background-image: none; color: #ffffff; border: none; box-shadow: none;
+               text-shadow: none; -gtk-icon-shadow: none; outline: none; border-radius: 8px; padding: 4px 10px;
+               min-height: 0; transition: background 120ms ease; }
+#card button:hover { background: alpha(#ffffff, 0.12); }
+#card button:active { background: alpha(#ffffff, 0.18); }
+#card button.list { background: transparent; }
+#card button.list:hover { background: alpha(#ffffff, 0.08); }
+#card button.active, #card button.active:hover { background: @theme_selected_bg_color; color: #ffffff; }
+#card separator { background: alpha(#ffffff, 0.08); min-height: 1px; margin: 10px 0 0 0; }
+#card scale trough { min-height: 4px; border-radius: 4px; background: alpha(#ffffff, 0.15); border: none; }
+#card scale highlight { background: @theme_selected_bg_color; border-radius: 4px; border: none; }
+#card scale slider { min-width: 14px; min-height: 14px; margin: -6px; border-radius: 50%; background: #ffffff;
+                     border: none; box-shadow: 0 1px 3px alpha(#000000, 0.4); }
 "#;
 
 #[link(name = "gtk-3")]
@@ -78,6 +86,7 @@ extern "C" {
     fn gtk_scale_set_draw_value(s: W, draw: c_int);
     fn gtk_range_set_value(r: W, v: f64);
     fn gtk_range_get_value(r: W) -> f64;
+    fn gtk_settings_get_default() -> *mut c_void;
 }
 
 #[link(name = "gdk-3")]
@@ -89,6 +98,18 @@ extern "C" {
 #[link(name = "gobject-2.0")]
 extern "C" {
     fn g_signal_connect_data(i: W, signal: *const c_char, h: *const c_void, d: *mut c_void, destroy: *const c_void, flags: c_int) -> u64;
+    fn g_object_set(obj: *mut c_void, prop: *const c_char, ...);
+    fn g_object_unref(obj: *mut c_void);
+}
+
+#[link(name = "gio-2.0")]
+extern "C" {
+    fn g_settings_schema_source_get_default() -> *mut c_void;
+    fn g_settings_schema_source_lookup(src: *mut c_void, id: *const c_char, recursive: c_int) -> *mut c_void;
+    fn g_settings_schema_has_key(schema: *mut c_void, key: *const c_char) -> c_int;
+    fn g_settings_schema_unref(schema: *mut c_void);
+    fn g_settings_new(id: *const c_char) -> *mut c_void;
+    fn g_settings_get_enum(settings: *mut c_void, key: *const c_char) -> c_int;
 }
 
 #[link(name = "gtk-layer-shell")]
@@ -108,9 +129,35 @@ const KEYBOARD_EXCLUSIVE: c_int = 1;
 const BUTTON_PRESS_MASK: c_int = 1 << 8;
 const KEY_PRESS_MASK: c_int = 1 << 10;
 const CSS_PRIORITY_APPLICATION: c_uint = 600;
+const INTERFACE_SCHEMA: &std::ffi::CStr = c"org.gnome.desktop.interface";
+const PREFER_DARK: c_int = 1; // enum color-scheme: default=0, prefer-dark=1, prefer-light=2
 
 fn cs(s: &str) -> CString {
     CString::new(s).unwrap_or_default()
+}
+
+/// GTK3 ignora o `color-scheme` do sistema (claro/escuro); só o GTK4/libadwaita lê. Aplicamos à mão,
+/// checando o schema antes: `g_settings_new` aborta o processo se o schema ou a chave não existir.
+unsafe fn follow_color_scheme() {
+    let source = g_settings_schema_source_get_default();
+    if source.is_null() {
+        return;
+    }
+    let schema = g_settings_schema_source_lookup(source, INTERFACE_SCHEMA.as_ptr(), 1);
+    if schema.is_null() {
+        return;
+    }
+    let has_key = g_settings_schema_has_key(schema, c"color-scheme".as_ptr()) != 0;
+    g_settings_schema_unref(schema);
+    if !has_key {
+        return;
+    }
+    let settings = g_settings_new(INTERFACE_SCHEMA.as_ptr());
+    let dark = g_settings_get_enum(settings, c"color-scheme".as_ptr()) == PREFER_DARK;
+    g_object_unref(settings);
+    if dark {
+        g_object_set(gtk_settings_get_default(), c"gtk-application-prefer-dark-theme".as_ptr(), 1 as c_int, null::<c_char>());
+    }
 }
 
 /// Rótulos e controles que mudam a cada ação.
@@ -134,6 +181,7 @@ struct Click {
 fn main() {
     unsafe {
         gtk_init(null_mut(), null_mut());
+        follow_color_scheme();
         let provider = gtk_css_provider_new();
         gtk_css_provider_load_from_data(provider, cs(CSS).as_ptr(), -1, null_mut());
 
@@ -348,15 +396,16 @@ unsafe fn section(title: &str) -> (W, W) {
 unsafe fn list_button(text: &str) -> W {
     let b = gtk_button_new_with_label(cs(text).as_ptr());
     gtk_label_set_xalign(gtk_bin_get_child(b), 0.0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(b), c"list".as_ptr());
     b
 }
 
 unsafe fn button_row(menu: &'static Menu, items: &[(&str, &'static str)]) -> W {
-    let row = gtk_box_new(HORIZONTAL, 4);
+    let row = gtk_box_new(HORIZONTAL, 6);
     for (text, action) in items {
         let b = gtk_button_new_with_label(cs(text).as_ptr());
         on_click(b, menu, action);
-        add(row, b);
+        gtk_box_pack_start(row, b, 1, 1, 0); // a linha ocupa a largura do cartão
     }
     row
 }
