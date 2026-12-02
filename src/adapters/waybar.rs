@@ -1,5 +1,5 @@
 //! Presenter: transforma o estado do Pomodoro na linha JSON do módulo custom da Waybar.
-//! O tooltip é markup Pango; a fonte da barra (JetBrainsMono Nerd) é monoespaçada, então as colunas alinham.
+//! O tooltip é markup Pango sem cores fixas (herda as do tema); a fonte da barra (JetBrainsMono Nerd) é monoespaçada, então as colunas alinham.
 
 use crate::app::{MusicStatus, Pomodoro};
 use crate::domain::Phase;
@@ -8,8 +8,6 @@ const ICON_FOCUS: &str = "\u{f051b}"; // nf-md-timer_outline
 const ICON_BREAK: &str = "\u{f0f4}"; // nf-fa-coffee
 const ICON_PAUSED: &str = "\u{f04c}"; // nf-fa-pause
 const ICON_MUSIC: &str = "\u{f075a}"; // nf-md-music
-const ACCENT_FOCUS: &str = "#f38ba8"; // mesmas cores do gamedoro.css
-const ACCENT_BREAK: &str = "#a6e3a1";
 const WIDTH: usize = 36; // colunas (fonte mono) de TODAS as linhas: o tooltip fica com largura fixa
 const BAR: usize = 30;
 /// Ícones Nerd Font ocupam ~1 coluna (medido renderizando com a fonte da Waybar).
@@ -19,9 +17,9 @@ const ICON_COLS: usize = 1;
 pub fn render(app: &Pomodoro, now: u32) -> String {
     let t = app.timer();
     let phase = t.phase();
-    let (icon, class, accent) = match phase {
-        Phase::Focus => (ICON_FOCUS, "focus", ACCENT_FOCUS),
-        Phase::Break => (ICON_BREAK, "break", ACCENT_BREAK),
+    let (icon, class) = match phase {
+        Phase::Focus => (ICON_FOCUS, "focus"),
+        Phase::Break => (ICON_BREAK, "break"),
     };
     let alert = app.is_alerting();
     let bar_icon = if t.is_running() || alert { icon } else { ICON_PAUSED };
@@ -31,14 +29,14 @@ pub fn render(app: &Pomodoro, now: u32) -> String {
     format!(
         "{{\"text\":{},\"alt\":\"{class}\",\"tooltip\":{},\"class\":[\"{class}\",\"{state}\"{alert_class}],\"percentage\":{}}}",
         json_str(&format!("{bar_icon} {}", mmss(left))),
-        json_str(&tooltip(app, now, icon, accent)),
+        json_str(&tooltip(app, now, icon)),
         t.progress_percent(),
     )
 }
 
 /// GTK alinha o tooltip à esquerda e o Pango não tem "center": cada linha recebe a largura
 /// visível (em colunas) e é centralizada com espaços dentro de WIDTH.
-fn tooltip(app: &Pomodoro, now: u32, icon: &str, accent: &str) -> String {
+fn tooltip(app: &Pomodoro, now: u32, icon: &str) -> String {
     let t = app.timer();
     let d = t.durations();
     let phase = t.phase();
@@ -73,15 +71,15 @@ fn tooltip(app: &Pomodoro, now: u32, icon: &str, accent: &str) -> String {
     let mut lines = vec![
         center(
             ICON_COLS + 2 + cols(&title),
-            format!("<span foreground='{accent}'><b>{icon}  {}</b></span>  {}", phase_name(phase).to_uppercase(), muted(&format!("·  {status}"))),
+            format!("<b>{icon}  {}</b>  {}", phase_name(phase).to_uppercase(), muted(&format!("·  {status}"))),
         ),
         String::new(),
         // 200%: cada caractere do timer ocupa exatamente 2 colunas
         center(
             2 * 5 + cols(&total),
-            format!("<span size='200%' foreground='{accent}'><b>{}</b></span>{}", mmss(left), muted(&total)),
+            format!("<span size='200%'><b>{}</b></span>{}", mmss(left), muted(&total)),
         ),
-        center(BAR, bar(pct, accent)),
+        center(BAR, bar(pct)),
         center(cols(&eta), muted(&eta)),
         center(cols(&after), muted(&after)),
         String::new(),
@@ -139,10 +137,10 @@ fn row(label: &str, value: &str) -> String {
     format!("{label}{}<b>{value}</b>", " ".repeat(pad))
 }
 
-fn bar(pct: u32, accent: &str) -> String {
+fn bar(pct: u32) -> String {
     let filled = (pct.min(100) as usize * BAR).div_ceil(100);
     format!(
-        "<span foreground='{accent}'>{}</span><span alpha='30%'>{}</span>",
+        "{}<span alpha='30%'>{}</span>",
         "━".repeat(filled),
         "━".repeat(BAR - filled)
     )
@@ -211,7 +209,7 @@ mod tests {
     fn tooltip_shows_totals_eta_and_break() {
         let (mut p, _) = app(25); // foco 25, descanso 1
         p.execute(Command::Toggle);
-        let tip = tooltip(&p, 14 * 3600, ICON_FOCUS, ACCENT_FOCUS);
+        let tip = tooltip(&p, 14 * 3600, ICON_FOCUS);
         for needle in ["25:00", "/  25:00", "0% concluído · termina às 14:25", "depois: descanso de 1 min", "<b>1 min</b>", "<b>26 min</b>", "C418 – Sweden"] {
             assert!(tip.contains(needle), "faltou {needle:?} em:\n{tip}");
         }
