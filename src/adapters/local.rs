@@ -12,13 +12,16 @@ use std::env;
 
 /// Fonte de cada pack: qualquer URL ou busca aceita pelo yt-dlp. Padrão = álbuns oficiais
 /// (canal do artista / "Topic" do YouTube Music): faixas certas, na ordem certa, sempre as mesmas.
-pub const DEFAULT_SOURCES: [&str; 3] = [
+pub const DEFAULT_SOURCES: [&str; Pack::ALL.len()] = [
     // C418 – Minecraft – Volume Alpha (canal oficial do C418), 24 faixas
     "https://www.youtube.com/playlist?list=PLHykAyQQdTart3T8wrDjEnAFEmbVstInA",
     // Marcin Przybyłowicz – The Witcher 3: Wild Hunt (álbum oficial, Topic), 55 faixas
     "https://www.youtube.com/playlist?list=OLAK5uy_mCEI_dk83gKOMlNZa8xX1YTT2imtILM2E",
     // Gustavo Santaolalla – The Last of Us (álbum oficial), 30 faixas
     "https://www.youtube.com/playlist?list=OLAK5uy_kyMghDo-VcuepOIbTbBETu6JT1iXvketY",
+    // Hans Zimmer – Interstellar (playlist oficial da WaterTower Music), 30 faixas; o filtro
+    // de duração descarta o "Full Album" de 2h19 que abre a playlist
+    "https://www.youtube.com/playlist?list=PLBKadB95sF47Xbpn8_e66fuDH9XhXG1aZ",
 ];
 const AUDIO_EXT: [&str; 3] = ["ogg", "mp3", "flac"];
 /// Proteção para fontes trocadas pelo usuário: ignora shorts e compilações de horas.
@@ -30,7 +33,7 @@ const ARCHIVE: &str = ".archive";
 
 pub struct LocalPlayer {
     root: PathBuf,
-    sources: [String; 3],
+    sources: [String; Pack::ALL.len()],
     pack: Option<Pack>,
     tracks: Vec<PathBuf>,
     index: usize,
@@ -44,7 +47,7 @@ pub struct LocalPlayer {
 }
 
 impl LocalPlayer {
-    pub fn new(sources: [String; 3]) -> LocalPlayer {
+    pub fn new(sources: [String; Pack::ALL.len()]) -> LocalPlayer {
         LocalPlayer {
             root: cache_root(),
             sources,

@@ -312,6 +312,7 @@ mod tests {
         assert_eq!(Command::parse("focus +5"), Ok(Command::Adjust(Phase::Focus, 5)));
         assert_eq!(Command::parse("break -1"), Ok(Command::Adjust(Phase::Break, -1)));
         assert_eq!(Command::parse("music pack tlou"), Ok(Command::MusicPack(Pack::TheLastOfUs)));
+        assert_eq!(Command::parse("music pack interstellar"), Ok(Command::MusicPack(Pack::Interstellar)));
         assert_eq!(Command::parse("vol -10"), Ok(Command::Volume(-10)));
         assert_eq!(Command::parse("vol +5"), Ok(Command::Volume(5)));
         assert_eq!(Command::parse("vol 70"), Ok(Command::VolumeTo(70)));

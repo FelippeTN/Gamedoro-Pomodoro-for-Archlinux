@@ -1,6 +1,6 @@
 # Gamedoro
 
-Pomodoro ultraleve para a **Waybar** no Arch Linux, com as trilhas sonoras oficiais de **Minecraft**, **The Witcher 3** e **The Last of Us**. Cada álbum é baixado do YouTube uma única vez e depois toca offline.
+Pomodoro ultraleve para a **Waybar** no Arch Linux, com as trilhas sonoras oficiais de **Minecraft**, **The Witcher 3**, **The Last of Us** e **Interstellar**. Cada álbum é baixado do YouTube uma única vez e depois toca offline.
 
 - Timer na barra: `󰔛 24:13` em foco, ` 04:59` no descanso e `` quando está pausado.
 - O tooltip mostra o restante sobre o total da fase, uma barra de progresso, o horário de término, os tempos de foco e de descanso, o ciclo completo, os pomodoros concluídos, o tempo focado e a faixa atual.
@@ -102,7 +102,7 @@ O clique direito abre o menu do Gamedoro (`gamedoro-menu`, uma janela GTK nativa
 |---|---|
 | **FOCO** · `25 min` | −5, −1, +1, +5 min |
 | **DESCANSO** · `5 min` | −5, −1, +1, +5 min |
-| **TRILHA** · `Minecraft` | Minecraft, The Witcher 3, The Last of Us (a ativa fica marcada e destacada) |
+| **TRILHA** · `Minecraft` | Minecraft, The Witcher 3, The Last of Us, Interstellar (a ativa fica marcada e destacada) |
 | **MÚSICA** | liga/desliga, próxima, anterior, abrir a pasta das músicas |
 | **VOLUME** · `60%` | **slider: arraste com o mouse** e o volume muda na hora (fica salvo no config) |
 | **TIMER** | pular fase, reiniciar, fechar |
@@ -116,7 +116,7 @@ gamedoro toggle | skip | reset
 gamedoro focus +5          # ou -5; ajusta também o tempo restante se a fase for a atual
 gamedoro break -1
 gamedoro music toggle | next | prev | cycle
-gamedoro music pack minecraft | witcher3 | tlou
+gamedoro music pack minecraft | witcher3 | tlou | interstellar
 gamedoro vol +10           # relativo; `gamedoro vol 70` define o valor absoluto
 ```
 
@@ -129,6 +129,7 @@ Exemplo em `~/.config/hypr/keybindings.conf`: `bind = SUPER, P, exec, gamedoro t
 | Minecraft | *Minecraft – Volume Alpha*, canal oficial do C418 | 24 (59 min) | ~54 MB |
 | The Witcher 3 | *The Witcher 3: Wild Hunt*, álbum oficial (Marcin Przybyłowicz – Topic) | 55 (116 min) | ~107 MB |
 | The Last of Us | *The Last of Us*, álbum oficial de Gustavo Santaolalla | 30 (55 min) | ~51 MB |
+| Interstellar | *Interstellar*, trilha oficial de Hans Zimmer (WaterTower Music) | 30 (140 min) | ~128 MB |
 
 - O áudio vai para `~/.cache/gamedoro/<pack>/`, em Ogg Vorbis de ~130 kbps (cerca de 0,92 MB por minuto, medido).
 - Depois do download, tudo toca offline e a internet não é mais usada.
@@ -150,6 +151,7 @@ pack=minecraft
 source.minecraft=https://www.youtube.com/playlist?list=PLHykAyQQdTart3T8wrDjEnAFEmbVstInA
 source.witcher3=https://www.youtube.com/playlist?list=OLAK5uy_mCEI_dk83gKOMlNZa8xX1YTT2imtILM2E
 source.tlou=https://www.youtube.com/playlist?list=OLAK5uy_kyMghDo-VcuepOIbTbBETu6JT1iXvketY
+source.interstellar=https://www.youtube.com/playlist?list=PLBKadB95sF47Xbpn8_e66fuDH9XhXG1aZ
 ```
 
 - Cada `source.*` aceita qualquer coisa que o `yt-dlp` aceita: uma URL de playlist ou de vídeo, ou `ytsearchN:busca`.

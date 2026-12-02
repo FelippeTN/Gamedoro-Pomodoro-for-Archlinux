@@ -11,7 +11,7 @@ use std::process::ExitCode;
 const USAGE: &str = "uso: gamedoro                      (daemon, iniciado pela waybar)
      gamedoro toggle|skip|reset
      gamedoro focus ±N | break ±N     (minutos)
-     gamedoro music toggle|next|prev|cycle|pack <minecraft|witcher3|tlou>
+     gamedoro music toggle|next|prev|cycle|pack <minecraft|witcher3|tlou|interstellar>
      gamedoro vol ±N | vol N          (volume relativo | absoluto, porcento)
      gamedoro-menu                    (menu de controle; o clique direito no timer abre)";
 

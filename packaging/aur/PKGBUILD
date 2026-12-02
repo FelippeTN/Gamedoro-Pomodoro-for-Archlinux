@@ -2,7 +2,7 @@
 pkgname=gamedoro
 pkgver=0.3.0
 pkgrel=1
-pkgdesc="Pomodoro ultraleve para Waybar com as trilhas de Minecraft, The Witcher 3 e The Last of Us"
+pkgdesc="Pomodoro ultraleve para Waybar com as trilhas de Minecraft, The Witcher 3, The Last of Us e Interstellar"
 arch=('x86_64' 'aarch64')
 url="https://github.com/FelippeTN/Gamedoro-Pomodoro-for-Archlinux"
 license=('MIT')
